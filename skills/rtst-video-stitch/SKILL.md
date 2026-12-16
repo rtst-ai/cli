@@ -47,7 +47,7 @@ Best when scenes are distinct. Generate all clips, then concat.
 
 ```bash
 mkdir -p ./montage && cd ./montage
-MODEL=seedance15pro; ASPECT=9:16; DUR=6; RES=1080p
+MODEL=seedance205; ASPECT=9:16; DUR=6; RES=1080p
 
 # 1. generate one clip per scene (each --wait blocks; run sequentially or background them)
 i=0

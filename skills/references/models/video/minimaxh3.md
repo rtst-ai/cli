@@ -1,7 +1,7 @@
 # MiniMax H3 (`minimaxh3`)
 **Provider:** MiniMax (served via ModelsLab) · **Underlying model:** MiniMax H3 (Hailuo line) · **Modality:** Text-to-video, image-to-video (first frame, first + last frame), reference-to-video (images, videos, audio) · **Audio:** Yes, always (every clip comes back with a soundtrack)
 
-MiniMax's reference-driven successor to the Hailuo models: the same strength in believable body motion and physics, now with multi-reference input (characters, products, styles, a motion clip, a voice or music track). Reach for it for motion-heavy shots that must keep a specific person or product on model, at a single 768p tier. Use `hailuo23` for plain text/image-to-video, `wan30` or `seedance205` when you need 1080p, more aspect ratios, or longer clips.
+MiniMax's reference-driven successor to the Hailuo models: the same strength in believable body motion and physics, now with multi-reference input (characters, products, styles, a motion clip, a voice or music track). Reach for it for motion-heavy shots that must keep a specific person or product on model, at a single 768p tier. Use `wan30`, `happywan` or `seedance205` when you need 1080p, more aspect ratios, or longer clips.
 
 ## rtst usage
 ```bash

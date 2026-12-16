@@ -1,7 +1,7 @@
 # Wan 3.0 (`wan30`)
 **Provider:** Alibaba (Model Studio, Tongyi Wanxiang) · **Underlying model:** Wan 3.0 (all-in-one video model) · **Modality:** Text-to-video, image-to-video (first + last frame), reference-to-video (images, videos, audio) · **Audio:** Yes (native, synchronized dialogue, SFX and music)
 
-Alibaba's all-in-one Wan model: one model covers text-to-video, first/last-frame animation and multimodal reference generation, with native sound and clips up to 30 s at up to 1080p. It is a strong, lower-cost alternative to `seedance205` for long, referenced, sound-on clips. Reach for it over `wan26` when you need references (characters, products, a voice or a music track), longer clips, or last-frame control.
+Alibaba's all-in-one Wan model: one model covers text-to-video, first/last-frame animation and multimodal reference generation, with native sound and clips up to 30 s at up to 1080p. It is a strong, lower-cost alternative to `seedance205` for long, referenced, sound-on clips. Reach for it when you need references (characters, products, a voice or a music track), long clips, or last-frame control at a low per-second price.
 
 ## rtst usage
 ```bash
@@ -52,3 +52,4 @@ rtst video create wan30 --reference-image ./host.png --reference-audio ./intro.m
 - Long clips (20 to 30 s) raise the chance of drift; anchor recurring characters with `--reference-image` and keep their description identical in every shot.
 - Pick one route per job: frames (precise start/end composition) or references (identity, product, voice, motion). To combine them, generate with references first, then use a frame from that result in a second job.
 - Compared with `seedance205`: Wan 3.0 is cheaper per second and accepts shorter clips (from 2 s); Seedance 2.5 offers editing/extension, more references, and 21:9.
+- Need longer clips or to change existing footage? `happywan` runs on the same Alibaba Model Studio backend with 3 to 45 s clips, video editing and video extension.

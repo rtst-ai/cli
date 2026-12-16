@@ -8,26 +8,27 @@ improved text-rendering system (multi-line layouts, more font styles, special
 characters), better color accuracy / dynamic range, fewer artifacts, and
 tighter prompt adherence and style control. Reach for it when typography and
 color fidelity matter — posters, infographics, branded layouts. For the newest
-reasoning-driven ByteDance model use `seedream50-lite`; for the baseline use
-`seedream40`. Versus Qwen (`qwen-image`, `qwen-image-2.0-pro`) it favors
-photoreal scene generation; Qwen still leads on character-level in-place text edits.
+ByteDance models (transparent backgrounds, layer decomposition, but max 2K) use
+`seedream55`, `seedream50-pro` or `seedream50-flash`; for the baseline use
+`seedream40`.
 
 ## rtst usage
 
 ```bash
-rtst image create seedream45 --prompt "..." [--image <file>] [--samples N] --wait --json
+rtst image create seedream45 --prompt "..." [--image <file>] [--aspect-ratio 16:9] [--resolution 2K|4K] [--samples N] --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
 
-- **Input images:** `--image <file-or-url>` (repeatable; local files auto-upload).
+- **Aspect ratios (`--aspect-ratio`):** `1:1`, `3:4`, `4:3`, `16:9`, `9:16`, `2:3`, `3:2`, `21:9`. Always pass one: a request with neither `--aspect-ratio` nor `--resolution` comes back as a 9:16 portrait.
+- **Resolutions (`--resolution`):** `2K`, `4K` (upper case; no 1K tier).
+- **Samples (`--samples`):** 1 to 15 variations per call.
+- **Input images (`--image <file-or-url>`):** 0 to 14, repeatable; local files auto-upload.
   Blend multiple references into a new composition, or edit a single image.
-- **`--samples N`** (1–10) — variations per call.
-- `--grid 2x2|3x3` — render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
-  sizes include square `1024²/1536²/2048²`, portrait `1024×1536`, `1024×2048`,
-  landscape `1536×1024`, `2048×1024`. Confirm the exact tokens rtst accepts with
-  `rtst model get seedream45 --json`.
+- `--grid 2x2|3x3`: render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
+- **Prompt:** required, up to 6000 characters.
+- **Cost:** at the time of writing a flat price per image at both resolutions; preview with `--estimate`.
+- Live parameter list: `rtst model get seedream45 --json`.
 
 ## How to prompt it
 
@@ -53,7 +54,7 @@ important concept** (4.5 weights earlier tokens more heavily):
 
 ```bash
 # 1. Typography-heavy infographic (text-to-image)
-rtst image create seedream45 --prompt "Clean fitness infographic, three vertical panels, bold multi-line headline \"TRAIN SMART\" with sans-serif subtitles, flat pastel palette, soft even lighting, crisp vector look, high resolution" --width 2048 --height 2048 --samples 3 --wait --json
+rtst image create seedream45 --prompt "Clean fitness infographic, three vertical panels, bold multi-line headline \"TRAIN SMART\" with sans-serif subtitles, flat pastel palette, soft even lighting, crisp vector look, high resolution" --aspect-ratio 1:1 --resolution 2K --samples 3 --wait --json
 
 # 2. Photoreal portrait, front-loaded subject
 rtst image create seedream45 --prompt "Female CEO with short blonde hair, confident expression, navy suit; corporate headshot style, neutral office background, studio lighting, shallow depth of field, 85mm, high-end" --wait --json
@@ -65,12 +66,11 @@ rtst image create seedream45 --prompt "Change the sky to a dramatic sunset with 
 ## Limitations & tips
 
 - **Cited (wavespeed/fal 4.5 guides):** improved text rendering, better color/
-  dynamic range, tighter prompt adherence; max 2048×2048; the specific size list
-  above; earlier-token weighting; ~30–100 word sweet spot.
+  dynamic range, tighter prompt adherence; earlier-token weighting; ~30–100 word
+  sweet spot. In rtst it renders at 2K or 4K.
 - **Inferred / unverified:** BytePlus's official "4.0–4.5" doc page did not
-  return prompt-guide content at fetch time, so **reference-image count and the
-  exact rtst `--width`/`--height` limits and aspect handling for 4.5 are extrapolated from 4.0 plus
-  community guides, not confirmed primary docs.** Verify with
-  `rtst model get seedream45 --json` before relying on any specific value.
+  return prompt-guide content at fetch time, so the prompting advice here leans on
+  community guides. The rtst limits above (8 ratios, 2K/4K, up to 14 references,
+  up to 15 samples) come from the live catalog: `rtst model get seedream45 --json`.
 - As with 4.0, dense body text and very small fonts still degrade; keep rendered
   copy to headlines and short labels.

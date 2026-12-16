@@ -60,13 +60,13 @@ Resolution precedence for base-url and token: **flag > env
 ```bash
 # discover -> estimate -> submit -> wait -> download
 rtst model list --video --json
-rtst video cost seedance15pro --duration 8 --resolution 1080p --aspect-ratio 9:16 --json
+rtst video cost seedance205 --duration 8 --resolution 1080p --aspect-ratio 9:16 --json
 
 # or estimate with the EXACT create flags (nothing is submitted):
-rtst video create seedance15pro --prompt "..." --aspect-ratio 9:16 --duration 8 \
+rtst video create seedance205 --prompt "..." --aspect-ratio 9:16 --duration 8 \
   --resolution 1080p --estimate --json
 
-ID=$(rtst video create seedance15pro \
+ID=$(rtst video create seedance205 \
   --prompt "a neon city street at night, slow dolly forward, cinematic, rain" \
   --aspect-ratio 9:16 --duration 8 --resolution 1080p --json | jq -r '.id // .data.id')
 
@@ -79,12 +79,12 @@ One-shot blocking form: add `--wait` to `create`.
 **Image-to-video:** `--first-frame ./start.png` (also `--last-frame`,
 `--reference-image` repeatable). Local files auto-upload; URLs pass through.
 
-### Reference images & prompt placeholders (Seedance 2.x / Wan 3.0 / MiniMax H3 / Kling 3 / Gemini Omni Flash)
+### Reference images & prompt placeholders (Seedance 2.x / HappyWan / Wan 3.0 / MiniMax H3 / Gemini Omni Flash)
 
-Structured-reference models (`seedance20`, `seedance20fast`, `seedance20mini`,
-`seedance205`, `wan30`, `minimaxh3`, `kling3`, `kling3omni`, `geminiomniflash`)
-treat reference images, videos and audio as **named actors you direct from the
-prompt**, not as passive style hints. Check support
+Structured-reference models (`seedance205`, `seedance25flash`, `seedance20`,
+`seedance20fast`, `seedance20mini`, `happywan`, `happywanprime`, `wan30`,
+`minimaxh3`, `geminiomniflash`) treat reference images, videos and audio as
+**named actors you direct from the prompt**, not as passive style hints. Check support
 and limits at runtime: `rtst model get <name> --json` →
 `image_capabilities.reference_images` (`supported`, `max`) and
 `reference_input_type: "id"` marks a placeholder model.
@@ -111,8 +111,12 @@ camera tracking her from behind, rain, cinematic atmosphere, slow dolly" \
   mentions gives the model nothing to anchor: say what each image contributes
   (person, product, style, background).
 - Reference media are content-moderated: photos of public figures are
-  rejected; on Seedance 2, photos of people get an extra moderation pass on
+  rejected; on Seedance 2.x, photos of people get an extra moderation pass on
   first use (~10 s), and the CLI waits for it before submitting.
+- **Frames OR references:** Seedance 2.x, HappyWan and Wan 3.0 refuse
+  `--first-frame`/`--last-frame` combined with any reference image, video or
+  audio in one job (the CLI stops you first on Seedance 2.x and HappyWan; Wan
+  3.0 is refused by the API).
 - On all **other** video models image inputs are plain URLs and placeholders
   are refused (the model would render them as text); `--reference-image` is
   unsupported there except on `omnihuman20` (below).
@@ -131,7 +135,7 @@ rtst video create geminiomniflash --reference-video ./clip.mp4 \
 Keep edit instructions short and surgical (one change + "Keep everything else
 the same"); see `skills/references/models/video/geminiomniflash.md`.
 
-**Reference video and audio (Seedance 2.x, Wan 3.0, MiniMax H3):** pass
+**Reference video and audio (Seedance 2.x, HappyWan, Wan 3.0, MiniMax H3):** pass
 `--reference-video <file|url|id>` and/or `--reference-audio <file|url|id>`
 (both repeatable) and cite them in the prompt as `{{vid1}}`, `{{vid2}}`, ...
 and `{{aud1}}`, `{{aud2}}`, ... Check limits with `rtst model get <name> --json`
@@ -139,8 +143,7 @@ and `{{aud1}}`, `{{aud2}}`, ... Check limits with `rtst model get <name> --json`
 per-file and total duration). Audio is uploaded as-is (mp3/wav; other formats
 are converted server-side) and is not moderated, so there is no wait.
 Reference audio turns on `--audio` automatically. MiniMax H3 needs an image or
-video alongside audio; Seedance 2 and Wan 3.0 refuse frames combined with any
-reference media.
+video alongside audio.
 
 ```bash
 rtst video create seedance20 \
@@ -152,9 +155,38 @@ rtst video create seedance20 \
 A bare number reuses an existing upload (audio-media or video-media id), and
 raw `{{a-123}}` / `{{v-123}}` tags pass through untouched.
 
+### Edit or extend a video (`--task-type`)
+
+`seedance205`, `seedance25flash`, `happywan` and `happywanprime` can change an
+existing video or make it longer (`rtst model get <name> --json` →
+`image_capabilities.supported_features` lists `video_editing` /
+`video_extend`). Pass the footage with `--reference-video`, cite it as
+`{{vid1}}`, and declare the job with `--task-type` (sent as
+`video_task_type`):
+
+- `--task-type edit`: change the input video. The output is as long as the
+  input and keeps its shape, so `--duration` and `--aspect-ratio` can be left
+  out. Billed on the input video's length.
+- `--task-type extend`: continue it; `--duration` is the length to add.
+- `--task-type generate` (or omitted with no video): a new video. When you
+  omit `--task-type` on a job with a reference video, the server guesses from
+  the prompt wording; declaring it is deterministic.
+
+```bash
+rtst video create happywan --reference-video ./street.mp4 --task-type edit \
+  --prompt "In {{vid1}}, make it snow heavily. Keep everything else the same." \
+  --resolution 720p --wait --json
+rtst video create seedance205 --reference-video ./hike.mp4 --task-type extend --duration 8 \
+  --prompt "Continue {{vid1}}: she reaches the ridge and turns to look at the valley, slow orbit." \
+  --resolution 720p --wait --json
+# input video seconds are billed too; price an edit with:
+rtst video cost happywan --duration 5 --resolution 720p --task-type edit --input-video-duration 5 --json
+```
+
 ### Talking avatar (`omnihuman20`)
 
-One portrait plus one speech clip: the person speaks the audio with lip sync,
+Not listed by `rtst model list` at the moment; the CLI supports it whenever
+the catalog offers it again. One portrait plus one speech clip: the person speaks the audio with lip sync,
 head motion and expression. Pass exactly one `--reference-image` and one
 `--reference-audio` (file or URL, mp3/wav, 4 to 300 s). The video is as long as
 the audio and billed per second of it, so there is no `--duration`; the prompt
@@ -174,12 +206,24 @@ music works best.
 ## Image lifecycle
 
 ```bash
-rtst image cost seedream45 --samples 2 --json    # or: rtst image create ... --estimate --json
-rtst image create seedream45 --prompt "studio product shot of a watch on marble, soft light" --samples 2 --wait --json
+rtst model list --image --json                   # refs, ratios, resolutions, max samples per model
+rtst image cost seedream55 --resolution 2k --samples 2 --json    # or: rtst image create ... --estimate --json
+rtst image create seedream55 --prompt "studio product shot of a watch on marble, soft light" \
+  --aspect-ratio 3:4 --resolution 2k --samples 2 --wait --json
 rtst image download <id> -o out.png
 ```
 
-img2img / editing: add `--image ./photo.png` (repeatable).
+img2img / editing: add `--image ./photo.png` (repeatable; the max is the
+model's `reference_images` param).
+
+Size and quality use the values the model lists in `rtst model get <name>
+--json` → `params`, spelled exactly as listed: `--aspect-ratio` (e.g. `16:9`),
+`--resolution` (e.g. `1K`/`2K`/`4K`/`8K` on Nano Banana and GPT, `1k`/`1.5k`/`2k`
+on Seedream 5.x), `--quality` (GPT Image: `low` to `max`) and `--output-format`
+(`png`, `jpeg`, `webp`; GPT 2.6 also `gif` and `svg` for subscribers).
+`param_rules` lists combinations with extra limits (e.g. 8K or SVG = one image
+per request). Resolution, quality, reference count and layer mode change the
+price, so pass the same flags to `--estimate`.
 
 ### Model-specific params (`--param`)
 
@@ -194,6 +238,18 @@ rtst image create wan27 --image ./photo.png \
 
 # Seedance — lock the camera
 rtst video create seedance20 --prompt "..." --param camerafixed=true --wait --json
+
+# Seedream 5.5 — transparent background (png)
+rtst image create seedream55 --prompt "a glass perfume bottle, product cutout" \
+  --param background=transparent --wait --json
+
+# Seedream 5.x layer decomposition — one input image in, 1 base image + N
+# layers out; --samples is the LAYER count (5.5: up to 99, 5.0 Pro/Flash: 16)
+rtst image create seedream50-flash --image ./poster.png --prompt "split into editable layers" \
+  --param layer_decomposition=true --samples 8 --wait --json
+
+# GPT 2.6 — planning effort and animated output (gif/svg need a subscription)
+rtst image create gpt26sunburst --prompt "..." --param complexity=low --output-format gif --wait --json
 ```
 
 Per-model params live in [`skills/references/models/`](./skills/references/models/README.md).
@@ -252,7 +308,7 @@ ffmpeg -f concat -safe 0 -i list.txt -c copy final.mp4
 
 ```bash
 ffmpeg -sseof -0.1 -i clip1.mp4 -frames:v 1 -q:v 2 lastframe.png
-rtst video create seedance15pro --prompt "continue the scene..." --first-frame lastframe.png --wait --json
+rtst video create seedance205 --prompt "continue the scene..." --first-frame lastframe.png --wait --json
 ```
 
 **Add audio / make a GIF preview:**

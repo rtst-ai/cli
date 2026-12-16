@@ -4,14 +4,16 @@ xAI's photorealism-first image model. Built on the Aurora autoregressive mixture
 
 ## rtst usage
 ```bash
-rtst image create <name> --prompt "..." [--image <file>] [--samples N] --wait --json
+rtst image create grok --prompt "..." [--image <file>] [--aspect-ratio 16:9] [--resolution 1k|2k] [--samples N] --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
 - Input images: `--image <file-or-url>` (repeatable, auto-uploaded). Providing one or more images switches the model into edit/reference mode; the rtst API accepts **up to 6** reference images per request. Without `--image`, it runs pure text-to-image.
-- `--samples N` (1–10) — number of variations from one prompt in a single call.
-- `--grid 2x2|3x3` — render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
+- **Aspect ratios (`--aspect-ratio`):** `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`.
+- **Resolutions (`--resolution`):** `1k`, `2k` (lower case).
+- **Samples (`--samples`):** 1 to 10 variations from one prompt in a single call.
+- `--grid 2x2|3x3`: render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
+- **Cost:** preview any request for free with `--estimate`. Live parameter list: `rtst model get grok --json`.
 
 ## How to prompt it
 *(Prompting guidance below is synthesized from xAI's Aurora announcement and secondary prompt guides — CITED where noted, INFERRED where marked. Grok image is comparatively new, so treat specifics as directional.)*
@@ -25,21 +27,21 @@ rtst image create <name> --prompt "..." [--image <file>] [--samples N] --wait --
 
 ## Example prompts
 ```bash
-rtst image create grok --prompt "Editorial portrait of a woman in a red wool coat on a rainy Tokyo street at night, neon signs reflecting in wet pavement, shot on 85mm f/1.4, shallow depth of field, cinematic color, photorealistic" --param image_size=2K --samples 4 --wait --json
+rtst image create grok --prompt "Editorial portrait of a woman in a red wool coat on a rainy Tokyo street at night, neon signs reflecting in wet pavement, shot on 85mm f/1.4, shallow depth of field, cinematic color, photorealistic" --aspect-ratio 3:4 --resolution 2k --samples 4 --wait --json
 ```
 
 ```bash
-rtst image create storefront-sign --prompt "A cozy corner bakery at golden hour, warm interior glow, a hand-painted wooden sign above the door reading \"SUNRISE BAKERY\", people walking past, ultra-realistic street photography" --param image_size=2K --wait --json
+rtst image create grok --prompt "A cozy corner bakery at golden hour, warm interior glow, a hand-painted wooden sign above the door reading \"SUNRISE BAKERY\", people walking past, ultra-realistic street photography" --aspect-ratio 16:9 --resolution 2k --wait --json
 ```
 
 ```bash
-rtst image create bg-swap --prompt "Keep the subject exactly as-is but replace the background with a misty pine forest at dawn, match the soft cool lighting to the new scene" --image ./portrait.jpg --samples 2 --wait --json
+rtst image create grok --prompt "Keep the subject exactly as-is but replace the background with a misty pine forest at dawn, match the soft cool lighting to the new scene" --image ./portrait.jpg --samples 2 --wait --json
 ```
 
 ## Limitations & tips
 - **Content policy is strict.** xAI applies moderation/content-policy review to Grok image requests, and rtst surfaces blocked results (internally logged as `grok_content_blocked`). Requests involving certain real-person, explicit, or otherwise disallowed content may return no image even when the API call succeeds. Expect more refusals here than on some other rtst image models.
 - **Fine detail — hands.** The most widely reported Aurora weakness is anatomical detail, especially hands/fingers, which can render mangled or extra-digit. Regenerate (`--samples`) or crop/frame to avoid full-hand close-ups. (CITED — multiple reviews.)
 - **`--image` editing is confirmed supported** by the rtst backend (up to 6 reference images via xAI's edit endpoint), so no uncertainty flag is needed — but multi-image *composition* fidelity is model-dependent and less predictable than single-image edits. (INFERRED for composition reliability.)
-- **Aspect ratio isn't a direct rtst image flag** in this template — the API infers it from requested dimensions/defaults to `1:1`. If you need a specific ratio, bake framing intent into the prompt.
+- **Set the shape with `--aspect-ratio`** (7 options, listed above). For a ratio outside that list, pick the nearest one and describe the framing in the prompt.
 - **No seed/negative-prompt controls** are exposed; reproducibility across runs is not guaranteed.
 - **Source caveat:** xAI's public prompt documentation for the image model is thin and several secondary guides conflate the browser Grok Imagine product with the API model. Model/architecture facts here are anchored to the xAI Aurora announcement and the rtst API implementation; stylistic prompt tips are best-practice inference.

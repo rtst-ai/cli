@@ -1,7 +1,7 @@
 # Seedance 2.5 (`seedance205`)
 **Provider:** BytePlus ModelArk (ByteDance Seed) · **Underlying model:** Seedance 2.5 · **Modality:** Text-to-video, image-to-video (first + last frame), multimodal reference (images, videos, audio), **video editing and video extension** · **Audio:** Yes (native audio-video joint generation, multilingual lip-sync)
 
-The newest Seedance generation: the same multimodal-reference workflow as Seedance 2.0, but with much longer clips (up to 30 s), far larger reference budgets, and first-class **editing** and **extension** of an existing video. Reach for it for long multi-shot sequences, heavily referenced scenes (many characters, products, locations), or when you need to change or continue footage you already have. Use `seedance20` when you need 4K (2160p), and `seedance20fast`/`seedance20mini` for cheap short drafts.
+The newest Seedance generation: the same multimodal-reference workflow as Seedance 2.0, but with much longer clips (up to 30 s), far larger reference budgets, and first-class **editing** and **extension** of an existing video. Reach for it for long multi-shot sequences, heavily referenced scenes (many characters, products, locations), or when you need to change or continue footage you already have. Use `seedance20` when you need 4K (2160p), and `seedance20fast`/`seedance20mini` for cheap short drafts. `seedance25flash` is the cheaper, faster sibling with the same contract (480p/720p only, smaller reference budgets).
 
 ## rtst usage
 ```bash
@@ -11,12 +11,12 @@ rtst video create seedance205 --prompt "..." --aspect-ratio 16:9 --duration 10 -
 # Edit an existing video: pass it with --reference-video, cite it as {{vid1}}, declare the task type
 rtst video create seedance205 --reference-video ./clip.mp4 \
   --prompt "In {{vid1}}, replace the red car with a vintage blue convertible. Keep everything else the same." \
-  --param video_task_type=video_editing --resolution 720p --wait --json
+  --task-type edit --resolution 720p --wait --json
 
 # Extend an existing video: --duration is the length to add
 rtst video create seedance205 --reference-video ./clip.mp4 \
   --prompt "Continue {{vid1}}: the hiker reaches the ridge and turns to look at the valley below, camera slowly orbits her." \
-  --param video_task_type=video_extension --duration 8 --resolution 720p --wait --json
+  --task-type extend --duration 8 --resolution 720p --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
@@ -28,7 +28,7 @@ rtst video create seedance205 --reference-video ./clip.mp4 \
 - **Video & audio references:** `--reference-video <file>` and `--reference-audio <file>` (each repeatable, up to 10; local files, URLs, or existing ids). Each clip 2 to 30 s, 30 s combined per type; videos under 100 MB, audio under 15 MB. Confirm the live limits with `rtst model get seedance205 --json` → `image_capabilities.reference_videos` / `reference_audios`.
 - **Prompt placeholders (required for references):** `{{img1}}`, `{{img2}}`, ... (`--reference-image` order), `{{vid1}}`, ... (`--reference-video`), `{{aud1}}`, ... (`--reference-audio`); `{{first}}`/`{{last}}` name the frame flags. The CLI rewrites them. A reference the prompt never mentions anchors nothing.
 - **Frames OR references, not both:** `--first-frame`/`--last-frame` cannot be combined with any reference image, video or audio in one job (the CLI stops you first).
-- **Task type (`--param video_task_type=...`):** `video_generation` (default: a new video, even one that only *references* media), `video_editing` (change an existing video), `video_extension` (make an existing video longer). Editing and extension need a reference input, normally `--reference-video`. If you leave it out, rtst detects the intent from your prompt wording; declaring it is the deterministic option.
+- **Task type (`--task-type generate|edit|extend`):** maps to `video_task_type` (the long forms `video_generation|video_editing|video_extension` are accepted too). `generate` (default: a new video, even one that only *references* media), `edit` (change an existing video), `extend` (make an existing video longer). Editing and extension need a reference input, normally `--reference-video`. If you leave it out, rtst detects the intent from your prompt wording; declaring it is the deterministic option.
   - **Editing:** output length and shape match the source video. `--duration` and `--aspect-ratio` can be omitted and are ignored. Billed as the input video plus an output of the same length (rounded up to a whole second).
   - **Extension:** `--duration` is required and sets how much to add; the shape follows the source.
   - **First/last frame jobs:** the shape follows the frame image; `--duration` is still required.
@@ -64,11 +64,11 @@ rtst video create seedance205 \
 # 3. Edit existing footage
 rtst video create seedance205 --reference-video ./street.mp4 \
   --prompt "In {{vid1}}, remove the parked scooter on the left side of the frame. Keep everything else the same." \
-  --param video_task_type=video_editing --resolution 720p --wait --json
+  --task-type edit --resolution 720p --wait --json
 ```
 
 ## Limitations & tips
-- **Prototype at 480p, finish at 1080p:** price scales strongly with resolution and length (Seedance 2.x is token-priced). Preview with `--estimate` on your exact command. For editing and extension jobs, the estimate prices the `--duration` you pass and does not include the input video, so treat it as a floor.
+- **Prototype at 480p, finish at 1080p:** price scales strongly with resolution and length (Seedance 2.x is token-priced). Preview with `--estimate` on your exact command. For editing and extension jobs, the estimate prices the `--duration` you pass and does not include the input video, so treat it as a floor; `rtst video cost seedance205 --duration N --resolution R --task-type edit --input-video-duration S` includes it.
 - Longer is riskier: clips past 15 s raise the chance of identity drift and flicker. Use reference images for every recurring character and re-state attributes at each cut.
 - Editing wording on a request **without** a reference input is treated as normal generation.
 - For one-change-at-a-time edits at a fixed 720p with an even simpler instruction style, `geminiomniflash` is the alternative; Seedance 2.5 adds extension, many references, and up to 1080p.

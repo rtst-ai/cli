@@ -1,17 +1,20 @@
 # Nano Banana — `nanobanana`
 **Provider:** Google · **Underlying model:** "Nano Banana" (Gemini 2.5 Flash Image) · **Modality:** Image editing / text-to-image ·
 
-Google's fast, conversational image model — the original "Nano Banana." It excels at **instruction-based editing**, character/subject consistency across edits, and multi-image fusion, all at low latency and cost. In rtst it's an img2img/editing model: pass `--prompt` plus one or more `--image` inputs. Use it as the everyday workhorse; step up to `nanobanana2` or `nanobananapro` when you need higher fidelity, 4K, or the best in-image text.
+Google's fast, conversational image model — the original "Nano Banana." It excels at **instruction-based editing**, character/subject consistency across edits, and multi-image fusion, all at low latency and cost. In rtst it's an img2img/editing model: pass `--prompt` plus one or more `--image` inputs. Use it as the everyday workhorse; step up to `nanobanana3` (newest, up to 8K and 14 references, and currently the cheapest per image of the higher tiers), `nanobanana2` or `nanobananapro` when you need higher fidelity, larger output, or the best in-image text.
 
 ## rtst usage
 ```bash
-rtst image create nanobanana --prompt "..." [--image <file>] [--samples N] --wait --json
+rtst image create nanobanana --prompt "..." [--image <file>] [--aspect-ratio 9:16] [--samples N] --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
-- **Input images:** `--image <file-or-url>` — repeatable, local files auto-upload. One image → edit it; multiple → fuse/reference (e.g. put the subject from image 1 into the scene of image 2). Great at keeping a character consistent.
-- **`--samples N`** (1–10) — number of variations; optional `--grid 2x2|3x3` (samples 1 only).
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
+- **Aspect ratios (`--aspect-ratio`):** `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16` (default), `16:9`, `21:9`. The default is portrait 9:16, so pass `--aspect-ratio` for anything else.
+- **Resolution:** no `--resolution` control on this model. For 2K/4K use `nanobanana2` or `nanobananapro`, for up to 8K `nanobanana3`.
+- **Samples (`--samples`):** 1 to 4 variations; optional `--grid 2x2|3x3` (samples 1 only).
+- **Input images (`--image <file-or-url>`):** 0 to 6, repeatable, local files auto-upload. One image: edit it; several: fuse/reference (e.g. put the subject from image 1 into the scene of image 2). Great at keeping a character consistent.
+- **Cost:** preview any request for free with `--estimate`.
+- Live parameter list: `rtst model get nanobanana --json`.
 
 ## How to prompt it
 Prompt it like you're **giving directions to a photo editor**, not writing a caption.
@@ -36,12 +39,12 @@ rtst image create nanobanana --prompt "Place the sneaker from image 1 onto the m
 
 ```bash
 # 3. Text-to-image with photographic direction, several options
-rtst image create nanobanana --prompt "A cozy corner coffee shop at golden hour, warm bokeh, 35mm, cinematic color grade, people softly out of focus" --samples 4 --wait --json
+rtst image create nanobanana --prompt "A cozy corner coffee shop at golden hour, warm bokeh, 35mm, cinematic color grade, people softly out of focus" --aspect-ratio 16:9 --samples 4 --wait --json
 ```
 
 ## Limitations & tips
-- **Fidelity vs. siblings:** base Nano Banana is fast and cheap but lower-fidelity than `nanobanana2` / `nanobananapro`; for hero shots, fine text, or 4K, use those.
+- **Fidelity vs. siblings:** base Nano Banana is fast and cheap but lower-fidelity than `nanobanana3` / `nanobanana2` / `nanobananapro`; for hero shots, fine text, or 2K to 8K output, use those (start with `nanobanana3`).
 - **Text rendering** on the base model is decent for short labels but can garble long or stylized typography — prefer `nanobananapro` for posters/packaging.
 - **Consistency drift:** across many sequential edits, identity can slowly shift; re-state "keep the same face" and verify.
-- **Exact enforced resolutions/aspect handling in rtst are not documented here** — confirm live with `rtst model get nanobanana --json`.
+- **No resolution tiers and a 9:16 default:** set `--aspect-ratio` explicitly, and switch to a sibling when you need a larger image.
 - All Google image outputs carry an invisible SynthID watermark.

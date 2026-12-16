@@ -13,59 +13,60 @@ names (or would benefit from) a specific model.
 `i2v` = accepts an image input (image-to-video, e.g. `--first-frame`; "first+last"
 means `--last-frame` works too). `audio` = native audio generation.
 
-Structured-reference models (`seedance20`/`fast`/`mini`, `seedance205`, `wan30`,
-`minimaxh3`, `kling3`, `kling3omni`, `geminiomniflash`) take inputs as uploaded
+Structured-reference models (`seedance205`, `seedance25flash`, `seedance20`/`fast`/`mini`,
+`happywan`, `happywanprime`, `wan30`, `minimaxh3`, `geminiomniflash`) take inputs as uploaded
 ids and want each reference mentioned in the prompt via placeholders
 (`{{img1}}`, `{{vid1}}`, `{{aud1}}`, ..., `{{first}}`/`{{last}}`); the CLI
-handles the upload/rewrite. Seedance 2.x and Wan 3.0 take frames OR references
-per job, not both. `ref` below = reference media beyond images (`v` video,
-`a` audio). `omnihuman20` is a talking avatar: one portrait plus one speech clip. See each model's
-doc and `rtst model get <name> --json` → `image_capabilities`.
+handles the upload/rewrite. Seedance 2.x, HappyWan and Wan 3.0 take frames OR
+references per job, not both. `ref` below = reference media beyond images
+(`v` video, `a` audio). `edit/extend` = changes or lengthens an existing video
+with `--reference-video` + `--task-type edit|extend`. See each model's doc and
+`rtst model get <name> --json` → `image_capabilities`.
 
-| `rtst` model | Underlying model | i2v | audio | ref | doc |
-|--------------|------------------|-----|-------|-----|-----|
-| `seedance205` | ByteDance Seedance 2.5 | ✓ (first+last) | ✓ | v, a | [video/seedance205.md](./video/seedance205.md) |
-| `wan30` | Alibaba Wan 3.0 | ✓ (first+last) | ✓ | v, a | [video/wan30.md](./video/wan30.md) |
-| `minimaxh3` | MiniMax H3 | ✓ (first+last) | ✓ (always on) | v, a | [video/minimaxh3.md](./video/minimaxh3.md) |
-| `omnihuman20` | ByteDance OmniHuman 2.0 | portrait | from your audio | a (required) | [video/omnihuman20.md](./video/omnihuman20.md) |
-| `ltx25pro` | Lightricks LTX 2.5 Pro | ✓ (first frame) | ✓ | | [video/ltx25pro.md](./video/ltx25pro.md) |
-| `seedance15pro` | ByteDance Seedance 1.5 Pro | ✓ (first+last) | ✓ |  | [video/seedance15pro.md](./video/seedance15pro.md) |
-| `seedance20` | ByteDance Seedance 2.0 | ✓ (first+last) | ✓ | v, a | [video/seedance20.md](./video/seedance20.md) |
-| `seedance20fast` | ByteDance Seedance 2.0 Fast | ✓ | ✓ | v, a | [video/seedance20fast.md](./video/seedance20fast.md) |
-| `seedance20mini` | ByteDance Seedance 2.0 Mini | ✓ | ✓ | v, a | [video/seedance20mini.md](./video/seedance20mini.md) |
-| `kling3` | Kuaishou Kling 3.0 | ✓ (first+last) | ✓ |  | [video/kling3.md](./video/kling3.md) |
-| `kling3omni` | Kuaishou Kling 3 Omni | ✓ (first+last) | ✓ |  | [video/kling3omni.md](./video/kling3omni.md) |
-| `kling26` | Kuaishou Kling 2.6 | ✓ (first+last) | ✓ |  | [video/kling26.md](./video/kling26.md) |
-| `geminiomniflash` | Google Gemini Omni Flash | ✓ (first+last) | ✓ (native, no flag) | v (edit) | [video/geminiomniflash.md](./video/geminiomniflash.md) |
-| `ltx23` | Lightricks LTX-2 Pro | ✓ | ✓ |  | [video/ltx23.md](./video/ltx23.md) |
-| `veo3` | Google Veo 3 | ✓ | ✓ |  | [video/veo3.md](./video/veo3.md) |
-| `veo31` | Google Veo 3.1 | ✓ (first frame) | ✓ |  | [video/veo31.md](./video/veo31.md) |
-| `hailuo23` | MiniMax Hailuo 2.3 | ✓ | ✓ |  | [video/hailuo23.md](./video/hailuo23.md) |
-| `vidu` | Vidu Q2 | ✓ (first+last) | ✓ |  | [video/vidu.md](./video/vidu.md) |
-| `wan22` | Alibaba Wan 2.2 | ✓ | ✗ |  | [video/wan22.md](./video/wan22.md) |
-| `wan25` | Alibaba Wan 2.5 | ✓ | ✓ |  | [video/wan25.md](./video/wan25.md) |
-| `wan26` | Alibaba Wan 2.6 | ✓ | ✓ |  | [video/wan26.md](./video/wan26.md) |
-| `wan26flash` | Alibaba Wan 2.6 Flash | ✗ | ✓ |  | [video/wan26flash.md](./video/wan26flash.md) |
+| `rtst` model | Underlying model | i2v | audio | ref | edit/extend | doc |
+|--------------|------------------|-----|-------|-----|-------------|-----|
+| `happywan` | Alibaba HappyWan | ✓ (first+last) | ✓ | v, a | ✓ | [video/happywan.md](./video/happywan.md) |
+| `happywanprime` | Alibaba HappyWan Prime (faster) | ✓ (first+last) | ✓ | v, a | ✓ | [video/happywan.md](./video/happywan.md) |
+| `seedance205` | ByteDance Seedance 2.5 | ✓ (first+last) | ✓ | v, a | ✓ | [video/seedance205.md](./video/seedance205.md) |
+| `seedance25flash` | ByteDance Seedance 2.5 Flash | ✓ (first+last) | ✓ | v, a | ✓ | [video/seedance25flash.md](./video/seedance25flash.md) |
+| `seedance20` | ByteDance Seedance 2.0 | ✓ (first+last) | ✓ | v, a | | [video/seedance20.md](./video/seedance20.md) |
+| `seedance20fast` | ByteDance Seedance 2.0 Fast | ✓ | ✓ | v, a | | [video/seedance20fast.md](./video/seedance20fast.md) |
+| `seedance20mini` | ByteDance Seedance 2.0 Mini | ✓ | ✓ | v, a | | [video/seedance20mini.md](./video/seedance20mini.md) |
+| `wan30` | Alibaba Wan 3.0 | ✓ (first+last) | ✓ | v, a | | [video/wan30.md](./video/wan30.md) |
+| `minimaxh3` | MiniMax H3 | ✓ (first+last) | ✓ (always on) | v, a | | [video/minimaxh3.md](./video/minimaxh3.md) |
+| `geminiomniflash` | Google Gemini Omni Flash | ✓ (first+last) | ✓ (native, no flag) | v (edit) | edit | [video/geminiomniflash.md](./video/geminiomniflash.md) |
+| `ltx25pro` | Lightricks LTX 2.5 Pro | ✓ (first frame) | ✓ | | | [video/ltx25pro.md](./video/ltx25pro.md) |
+| `veo31` | Google Veo 3.1 | ✓ (first frame) | ✓ | | | [video/veo31.md](./video/veo31.md) |
+| `vidu` | Vidu Q2 | ✓ (first+last) | ✓ | | | [video/vidu.md](./video/vidu.md) |
+
+Not currently listed by `rtst model list` (doc kept because the CLI supports it
+when the catalog offers it): `omnihuman20` talking avatar,
+[video/omnihuman20.md](./video/omnihuman20.md).
 
 ## Image models
 
-| `rtst` model | Underlying model | type | doc |
-|--------------|------------------|------|-----|
-| `nanobananapro` | Google Nano Banana Pro (Gemini 3 Pro Image) | img2img | [image/nanobananapro.md](./image/nanobananapro.md) |
-| `nanobanana2` | Google Nano Banana 2 | img2img | [image/nanobanana2.md](./image/nanobanana2.md) |
-| `nanobanana` | Google Nano Banana (Gemini 2.5 Flash Image) | img2img | [image/nanobanana.md](./image/nanobanana.md) |
-| `seedream45` | ByteDance Seedream 4.5 | img2img | [image/seedream45.md](./image/seedream45.md) |
-| `seedream50-lite` | ByteDance Seedream 5.0 | img2img | [image/seedream50-lite.md](./image/seedream50-lite.md) |
-| `seedream40` | ByteDance Seedream 4.0 | img2img | [image/seedream40.md](./image/seedream40.md) |
-| `qwen-image-2.0-pro` | Alibaba Qwen-Image 2.0 Pro | img2img | [image/qwen-image-2.0-pro.md](./image/qwen-image-2.0-pro.md) |
-| `qwen-image` | Alibaba Qwen-Image Edit | img2img | [image/qwen-image.md](./image/qwen-image.md) |
-| `gpt15` | OpenAI GPT Image (gpt-image-1) | img2img | [image/gpt15.md](./image/gpt15.md) |
-| `gpt20` | OpenAI GPT Image 2 | img2img | [image/gpt20.md](./image/gpt20.md) |
-| `flux-2` / `flux-2-image` | Black Forest Labs FLUX.2 | txt2img / img2img | [image/flux-2.md](./image/flux-2.md) |
-| `grok` | xAI Grok Image | img2img | [image/grok.md](./image/grok.md) |
-| `reve` | Reve image edit | img2img | [image/reve.md](./image/reve.md) |
-| `z-image-turbo` | Tongyi Z-Image Turbo | txt2img | [image/z-image-turbo.md](./image/z-image-turbo.md) |
-| `wan27` | Alibaba Wan 2.7 image | img2img | [image/wan27.md](./image/wan27.md) |
-| `vidu` (image) | Vidu image | img2img | [image/vidu-image.md](./image/vidu-image.md) |
+All image models take `--prompt`, `--image` (repeatable input/reference
+images), `--samples`, and the catalog's `params` through `--aspect-ratio`,
+`--resolution`, `--quality`, `--output-format` (others via `--param`). `refs` =
+max `--image` inputs; `res` = `--resolution` values, spelled exactly as listed.
+
+| `rtst` model | Underlying model | refs | res | doc |
+|--------------|------------------|------|-----|-----|
+| `nanobanana3` | Google Nano Banana 3 | 14 | 1K, 2K, 4K, 8K | [image/nanobanana3.md](./image/nanobanana3.md) |
+| `nanobananapro` | Google Nano Banana Pro (Gemini 3 Pro Image) | 6 | 1K, 2K, 4K | [image/nanobananapro.md](./image/nanobananapro.md) |
+| `nanobanana2` | Google Nano Banana 2 | 6 | 1K, 2K, 4K | [image/nanobanana2.md](./image/nanobanana2.md) |
+| `nanobanana` | Google Nano Banana (Gemini 2.5 Flash Image) | 6 | | [image/nanobanana.md](./image/nanobanana.md) |
+| `seedream55` | ByteDance Seedream 5.5 (transparency, up to 99 layers) | 10 | 1k, 1.5k, 2k | [image/seedream55.md](./image/seedream55.md) |
+| `seedream50-pro` | ByteDance Seedream 5.0 Pro | 10 | 1k, 1.5k, 2k | [image/seedream50-pro.md](./image/seedream50-pro.md) |
+| `seedream50-flash` | ByteDance Seedream 5.0 Flash | 10 | 1k, 1.5k, 2k | [image/seedream50-flash.md](./image/seedream50-flash.md) |
+| `seedream45` | ByteDance Seedream 4.5 | 14 | 2K, 4K | [image/seedream45.md](./image/seedream45.md) |
+| `seedream40` | ByteDance Seedream 4.0 | 14 | 1K, 2K, 4K | [image/seedream40.md](./image/seedream40.md) |
+| `gpt26sunburst` / `gpt26flare` | OpenAI GPT Image 2.6 (GIF/SVG output) | 16 | 1K, 2K, 4K | [image/gpt26.md](./image/gpt26.md) |
+| `gpt25sunburst` / `gpt25flare` | OpenAI GPT Image 2.5 | 16 | 1K, 2K, 4K | [image/gpt25.md](./image/gpt25.md) |
+| `gpt20` | OpenAI GPT Image 2 | 6 | 1K, 2K, 4K | [image/gpt20.md](./image/gpt20.md) |
+| `grok` | xAI Grok Image | 6 | 1k, 2k | [image/grok.md](./image/grok.md) |
+| `wan27` | Alibaba Wan 2.7 image | 9 | 1K, 2K | [image/wan27.md](./image/wan27.md) |
+| `z-image-turbo` | Tongyi Z-Image Turbo | text only | 1K, 1.25K, 1.5K | [image/z-image-turbo.md](./image/z-image-turbo.md) |
+| `vidu` (image) | Vidu image | 7 | 1080p, 2K, 4K | [image/vidu-image.md](./image/vidu-image.md) |
 
 See [TEMPLATE.md](./TEMPLATE.md) for the doc structure.

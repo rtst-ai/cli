@@ -72,8 +72,11 @@ choose a command, run it, wait for the result, and report the output URL/file.
 | Animate a photo (image → video) | `rtst video create <model> --prompt "..." --first-frame <path> --wait --json` |
 | Consistent character / product across shots | `rtst video create seedance20 --reference-image <img> --prompt "the woman from {{img1}} ..." --wait --json` |
 | Video set to a song / voice (reference audio) | `rtst video create seedance20 --reference-image <img> --reference-audio <mp3> --prompt "{{img1}} sings along to {{aud1}} ..." --wait --json` |
-| Talking avatar (photo + speech → lip-synced video) | `rtst video create omnihuman20 --reference-image <portrait> --reference-audio <speech.mp3> --prompt "..." --wait --json` |
-| Edit an existing video (remove / replace / restyle) | `rtst video create geminiomniflash --reference-video <clip> --prompt "In {{vid1}}, <one change>. Keep everything else the same." --wait --json` |
+| Edit an existing video (remove / replace / restyle) | `rtst video create happywan --reference-video <clip> --task-type edit --prompt "In {{vid1}}, <one change>. Keep everything else the same." --resolution 720p --wait --json` |
+| Make an existing video longer | `rtst video create seedance205 --reference-video <clip> --task-type extend --duration 8 --prompt "Continue {{vid1}}: ..." --wait --json` |
+| Image at a size / tier / format | `rtst image create <model> --prompt "..." --aspect-ratio 16:9 --resolution 2K [--quality high] [--output-format png] --wait --json` |
+| Transparent cutout image | `rtst image create seedream55 --prompt "..." --param background=transparent --wait --json` |
+| Split an image into editable layers | `rtst image create seedream55 --image <img> --prompt "..." --param layer_decomposition=true --samples <layers> --wait --json` |
 | Remove background | `rtst edit removebg <path> --wait --json` |
 | Upscale / enhance | `rtst edit enhance <path> --scale 4 --wait --json` |
 | Face variation | `rtst edit facegen <path> --wait --json` |
@@ -85,15 +88,24 @@ Local file paths for `--image` / `--first-frame` / `--last-frame` /
 **auto-uploaded**: pass them directly. URLs also work.
 
 **References are cited in the prompt.** On structured-reference models
-(Seedance 2.x, Wan 3.0, MiniMax H3, Kling 3, Gemini Omni Flash) write
+(Seedance 2.x, HappyWan, Wan 3.0, MiniMax H3, Gemini Omni Flash) write
 `{{img1}}`, `{{vid1}}`, `{{aud1}}`, ... (flag order) where each input belongs in
 the prompt, and say what it contributes; a reference the prompt never mentions
-anchors nothing. Seedance 2.x and Wan 3.0 take frames OR references in one job,
-not both. On other models, describe inputs in plain words (placeholders are
+anchors nothing. Seedance 2.x, HappyWan and Wan 3.0 take frames OR references
+in one job, not both. To change or lengthen footage on Seedance 2.5 / HappyWan,
+add `--task-type edit` (output as long as the input; `--duration` optional) or
+`--task-type extend` (`--duration` = seconds to add). On other models, describe inputs in plain words (placeholders are
 refused). Run `rtst guide` for the full rules.
 
+**Image size and quality:** use the values the model lists (`rtst model get
+<name> --json` → `params`) with `--aspect-ratio`, `--resolution` (spelled as
+listed, e.g. `2K` vs `2k`), `--quality`, `--output-format`. They change the
+price, so keep them on the `--estimate` call too.
+
 **Model-specific params:** anything a model supports without a dedicated flag
-goes through repeatable `--param key=value` (value may be JSON). Notably, Wan 2.7
+goes through repeatable `--param key=value` (value may be JSON), e.g. Seedream 5.x
+`background=transparent` / `layer_decomposition=true`, GPT 2.6
+`complexity=low`. Notably, Wan 2.7
 supports **area-precise editing** — mark a region so the edit only applies there:
 `--param "bbox_list=[[[x1,y1,x2,y2]]]"` (one box list per `--image`), plus
 `--param size=2K`. See the per-model docs in `references/models/` for each
@@ -105,17 +117,20 @@ Never assume a model exists. Discover live:
 
 ```bash
 rtst model list --video --json       # video models + supported ratios/res/durations
-rtst model list --image --json       # image models
+rtst model list --image --json       # image models + refs/ratios/resolutions/max samples
 rtst model get <name> --json         # full params for one model
 ```
 
 Sensible defaults (verify with `model list` if a call fails):
-- **Image:** a Seedream / Nano-Banana class model for quality.
-- **Video:** a Seedance class model; use image-to-video when the user gives a photo.
-- **Video from reference images / clips / audio:** `seedance20` (or `seedance205`
-  for longer clips and more references, `wan30` for up to 30 s with audio).
-- **Talking avatar / lip-sync a photo to speech:** `omnihuman20` (length follows the audio).
-- **Editing existing footage:** `geminiomniflash`.
+- **Image:** `nanobanana3` or `seedream55` for quality; `gpt26sunburst` for
+  text-heavy layouts, posters and SVG/GIF output; `seedream50-flash` for cheap volume.
+- **Video:** a Seedance class model (`seedance205`); use image-to-video when the user gives a photo.
+- **Video from reference images / clips / audio:** `seedance205` (or `seedance25flash`
+  cheaper at 480p/720p, `happywan`/`happywanprime` for clips up to 45 s,
+  `seedance20` for 4K).
+- **Editing or extending existing footage:** `happywan` or `seedance205` with
+  `--task-type edit|extend`; `geminiomniflash` for quick single edits at 720p.
+- **Talking avatar:** `omnihuman20` only if `rtst model list` shows it.
 
 **Model-specific prompting.** Once you've chosen (or the user named) a model, read
 its reference doc for how to prompt it well, its exact params, example prompts,
@@ -134,7 +149,7 @@ non-trivial prompt — it materially improves results.
 3. Submit with `--wait --json` so the command blocks until the job is terminal
    and prints the final result. Example:
    ```bash
-   rtst video create seedance15pro \
+   rtst video create seedance205 \
      --prompt "a neon city street at night, slow dolly forward, cinematic, rain" \
      --aspect-ratio 9:16 --duration 8 --resolution 1080p --wait --json
    ```

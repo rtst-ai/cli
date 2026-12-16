@@ -3,17 +3,20 @@
 
 Wan 2.7-Image Pro is Alibaba's unified image model (text-to-image + instruction editing + multi-image fusion) with a standout feature: **interactive precise editing** — you can mark rectangular regions of a reference image so the edit only applies inside those boxes. Reach for it when you need a *localized* edit ("change only this area") that leaves the rest of the image untouched, multilingual text rendering, or reference fusion. The API is **synchronous** (results come back in one call; `--wait` is effectively instant).
 
-> Params below are confirmed against the rtst integration (`services/imageModels/wan27.js`), not just vendor docs.
+> Params below are confirmed against the live rtst catalog (`rtst model get wan27 --json`), not just vendor docs.
 
 ## rtst usage
 ```bash
-rtst image create wan27 --prompt "..." [--image <file>] [--samples N] [--param size=2K] --wait --json
+rtst image create wan27 --prompt "..." [--image <file>] [--samples N] [--resolution 1K|2K] --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
-- **Input images:** `--image <file-or-url>` — repeatable, local files auto-upload. **Up to 6** reference images. One image → edit it; multiple → reference/fusion.
-- **`--samples N`** — number of images, **1–4** (values above 4 are clamped to 4).
-- **`--param size=<1K|2K|auto>`** — output size tier (default `2K`). This is a Wan-specific body param, so pass it via `--param`, not `--width`/`--height`.
+- **Input images (`--image <file-or-url>`):** repeatable, local files auto-upload, **0 to 9** images. One image: edit it; several: reference/fusion.
+- **Samples (`--samples`):** **1 to 4** images.
+- **Resolutions (`--resolution`):** `1K`, `2K` (upper case). Pass it explicitly; use it instead of `--width`/`--height`.
+- **Aspect ratio:** no `--aspect-ratio` control on this model; the API infers the orientation.
+- **Prompt:** required, up to 5000 characters.
+- **Cost:** preview any request for free with `--estimate`.
 - **Precision / area editing — `--param bbox_list=<json>`** (the headline feature):
   - Format: `List[List[List[int]]]` — the **outer list length must equal the number of `--image` inputs**.
   - Each image contributes a list of **up to 2** bounding boxes; each box is `[x1, y1, x2, y2]` in pixels (top-left → bottom-right) of that image.
@@ -39,7 +42,7 @@ rtst image create wan27 \
   --prompt "Inside the marked box, replace the plain white mug with a matte black mug; leave the rest of the photo unchanged" \
   --image ./desk.jpg \
   --param "bbox_list=[[[340,220,560,430]]]" \
-  --param size=2K --wait --json
+  --resolution 2K --wait --json
 ```
 
 ```bash
@@ -58,7 +61,7 @@ rtst image create wan27 \
 
 ## Limitations & tips
 - **`bbox_list` cardinality is strict:** its outer length must match the number of `--image` inputs, and each inner list holds at most 2 boxes. Mismatches are rejected by the provider. Coordinates are pixels in the *input* image's resolution.
-- **Size is `1K`/`2K`/`auto` (via `--param size=`), not a pixel `--width`/`--height`.** Default is `2K`.
+- **Size is `--resolution 1K|2K`, not a pixel `--width`/`--height`,** and there is no aspect-ratio flag (the API infers orientation).
 - **Samples cap at 4.**
 - **Editing-first in rtst:** it can do pure text-to-image, but results are best when you supply at least one `--image`.
 - **Version churn:** the Wan 2.5/2.6/2.7 line moves fast; if a call behaves unexpectedly, confirm live with `rtst model get wan27 --json` and inspect the response.

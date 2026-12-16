@@ -15,19 +15,21 @@ consistency and preserved in-image text.
 ## rtst usage
 
 ```bash
-rtst image create vidu --prompt "..." --image ref1.jpg [--image ref2.jpg ...] [--samples N] [--grid 2x2] [--width <px> --height <px>] --wait --json
+rtst image create vidu --prompt "..." --image ref1.jpg [--image ref2.jpg ...] [--aspect-ratio 9:16] [--resolution 1080p|2K|4K] --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
 
-- **Prompt:** `--prompt "..."` — describes the target scene/edit and how the
+- **Prompt:** `--prompt "..."`, up to 2000 characters. Describes the target scene/edit and how the
   referenced subjects should appear together.
 - **Input images:** `--image <file-or-url>` — **repeatable**; local files are
   auto-uploaded. Each image is a reference subject/element to keep consistent.
-  Vidu supports **up to 7 reference images** at once (cited by Shengshu).
-- **`--samples N`** (1–10) — number of images to generate.
-- `--grid 2x2|3x3` — render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
+  rtst accepts **0 to 7 reference images** per request.
+- **Aspect ratios (`--aspect-ratio`):** `16:9`, `9:16` (default), `1:1`, `4:3`, `3:4`.
+- **Resolutions (`--resolution`):** `1080p` (default), `2K`, `4K`. Price rises with the tier; preview with `--estimate`.
+- **One image per request:** `--samples` above 1 is rejected. Submit several jobs for variations.
+- `--grid 2x2|3x3`: render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
+- **Live parameter list:** `rtst model get vidu` returns the **video** model of the same name, so read this image model's params from `rtst model list --image --json` instead.
 - **`--wait`** — block until generation completes.
 - **`--json`** — machine-readable output.
 
@@ -64,32 +66,30 @@ guides where noted; rtst-specific flag behavior is inferred and marked as such.
 
 ```bash
 # 1. Multi-subject synthesis: put two referenced people into one new scene
-rtst image create vidu --prompt "The woman from image 1 and the man from image 2 sit together at a sunlit cafe table, warm morning light, candid photojournalistic style, sharp faces" --image ./woman.jpg --image ./man.jpg --samples 4 --wait --json
+rtst image create vidu --prompt "The woman from image 1 and the man from image 2 sit together at a sunlit cafe table, warm morning light, candid photojournalistic style, sharp faces" --image ./woman.jpg --image ./man.jpg --aspect-ratio 16:9 --resolution 2K --wait --json
 
 # 2. Product placement / replacement: keep the product and its label consistent
 rtst image create vidu --prompt "Place this bottle on a marble kitchen counter beside fresh herbs, soft window light, photorealistic, keep the label text crisp and legible" --image ./bottle.png --image ./kitchen.jpg --wait --json
 
 # 3. Single-subject transform: restyle a portrait while holding identity
-rtst image create vidu --prompt "Same person, now in a tailored navy suit, standing in a modern glass office, cinematic rim lighting, high detail" --image ./portrait.jpg --samples 2 --wait --json
+rtst image create vidu --prompt "Same person, now in a tailored navy suit, standing in a modern glass office, cinematic rim lighting, high detail" --image ./portrait.jpg --aspect-ratio 3:4 --wait --json
 ```
 
 ## Limitations & tips
 
 - **Sourcing is thin and version-fuzzy.** Vidu's image model ships under several
-  names over time (Q1 → Q2 image, "reference-to-image", "image compositing"). The
-  **7-image cap** and **1080p** figures are cited by Shengshu/press, but exact API
-  limits (max references honored, resolution options, accepted formats — press cites
-  JPG/PNG/WEBP up to ~10MB each) can vary by provider and were not confirmed against
-  the rtst API. Verify empirically.
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
-  precise `--image` cap onto Vidu is not documented in the sources here — test it.
+  names over time (Q1 → Q2 image, "reference-to-image", "image compositing"). In
+  rtst the limits are: up to 7 references, `1080p`/`2K`/`4K`, 5 aspect ratios, one
+  image per request. Accepted input formats are not confirmed (press cites
+  JPG/PNG/WEBP up to ~10MB each).
+- Sizing: use `--aspect-ratio` plus `--resolution`, not `--width`/`--height`.
 - **Subject-label syntax unconfirmed for images.** The `@a(...)` labeling comes from
   Vidu's reference-to-**video** docs; don't rely on it for the image endpoint until
   confirmed. Descriptive references ("image 1 / image 2") are the safe path.
 - **Consistency degrades with large casts.** Vidu holds up to ~7 subjects; more than
   that, or crowded ensemble scenes, get less reliable. (Cited: Vidu guides.)
-- **Best-image workflow:** generate several with `--samples`  and pick
-  the cleanest — reference-driven models still vary run to run.
+- **Best-image workflow:** submit the same request a few times (one image per
+  job) and pick the cleanest; reference-driven models still vary run to run.
 - **Distinct from the `vidu` video model.** If you want animation/motion, that's the
   Vidu Q2 reference-to-video model, not this image endpoint.
 

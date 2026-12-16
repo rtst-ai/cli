@@ -1,7 +1,7 @@
 # Seedance 2.0 — `seedance20`
 **Provider:** BytePlus ModelArk (ByteDance Seed) · **Underlying model:** Seedance 2.0 (flagship) · **Modality:** Text-to-video & image-to-video (first + last frame, reference images) · **Audio:** Yes (native audio-video joint generation, multilingual lip-sync)
 
-The flagship of the Seedance 2.0 family: best prompt adherence, native multi-shot storytelling, native audio, and the only rtst Seedance model that renders up to 4K (2160p). Use it when quality and fidelity matter more than cost or speed; drop to `seedance20fast`/`seedance20mini` for cheaper 720p work, or `seedance15pro` for the older generation.
+The flagship of the Seedance 2.0 family: best prompt adherence, native multi-shot storytelling, native audio, and the only rtst Seedance model that renders up to 4K (2160p). Use it when quality and fidelity matter more than cost or speed; drop to `seedance20fast`/`seedance20mini` for cheaper 720p work, or move to `seedance205` for clips up to 30 s with editing and extension.
 
 ## rtst usage
 ```bash

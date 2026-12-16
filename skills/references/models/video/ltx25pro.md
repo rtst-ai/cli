@@ -1,7 +1,7 @@
 # LTX 2.5 Pro (`ltx25pro`)
 **Provider:** Lightricks (served via ModelsLab) · **Underlying model:** LTX 2.5 Pro (LTX audio-video DiT) · **Modality:** Text-to-video and image-to-video (first frame) · **Audio:** Yes (optional native, synchronized audio)
 
-The successor to `ltx23` in rtst: the same narrative-prompted LTX audio-video model, now with **portrait (9:16)** as well as landscape, at HD or Full HD, in fixed 6/8/10 s clips. Reach for it for fast, good-looking single shots with optional native sound, especially vertical social clips. Use `ltx23` if you need 2K/4K landscape output, and `seedance205`/`wan30` for references or longer clips.
+Lightricks' narrative-prompted LTX audio-video model, now with **portrait (9:16)** as well as landscape, at HD or Full HD, in fixed 6/8/10 s clips. Reach for it for fast, good-looking single shots with optional native sound, especially vertical social clips. Use `seedance20` if you need 4K, and `seedance205`/`happywan`/`wan30` for references or longer clips.
 
 ## rtst usage
 ```bash
@@ -39,7 +39,7 @@ rtst video create ltx25pro --first-frame ./mountain-lake.jpg --prompt "Wind ripp
 
 ## Limitations & tips
 - Durations are fixed at 6, 8 or 10 s; use those exact values.
-- No 2K/4K here (use `ltx23` for landscape up to 2160p).
+- No 2K/4K here (use `seedance20` for up to 2160p).
 - After a 9:16 or 720p job, check the output dimensions in the result; if it does not match what you asked for, report it and fall back to 16:9 at 1080p.
 - Text and logos render unreliably; put them in the first frame instead.
 - Complex multi-person physics and crowded scenes break down; keep one clear main action.

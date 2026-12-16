@@ -7,26 +7,27 @@ Seedream 4.0 folds generation and editing into one model: strong photoreal
 output, best-in-class typography, native high-resolution (up to ~4K), and
 multi-reference composition. Reach for it as an all-round quality default for
 posters, product shots, and text-heavy layouts. For refined color/text and
-better prompt adherence use `seedream45`; for the newest reasoning-driven
-variant use `seedream50-lite`. Compared with the Qwen models (`qwen-image`,
-`qwen-image-2.0-pro`) it is stronger on photoreal English/Chinese scenes;
-Qwen leads on character-level in-place text edits.
+better prompt adherence use `seedream45`; for the newest Seedream models
+(transparent backgrounds, layer decomposition, but max 2K) use `seedream55`,
+`seedream50-pro` or `seedream50-flash`.
 
 ## rtst usage
 
 ```bash
-rtst image create seedream40 --prompt "..." [--image <file>] [--samples N] --wait --json
+rtst image create seedream40 --prompt "..." [--image <file>] [--aspect-ratio 16:9] [--resolution 1K|2K|4K] [--samples N] --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
 
-- **Input images:** `--image <file-or-url>` (repeatable; local files auto-upload).
+- **Aspect ratios (`--aspect-ratio`):** `1:1`, `3:4`, `4:3`, `16:9`, `9:16`, `2:3`, `3:2`, `21:9`. Always pass one: a request with neither `--aspect-ratio` nor `--resolution` comes back as a small 9:16 portrait.
+- **Resolutions (`--resolution`):** `1K`, `2K`, `4K` (upper case).
+- **Samples (`--samples`):** 1 to 15 variations per call.
+- **Input images (`--image <file-or-url>`):** 0 to 14, repeatable; local files auto-upload.
   Multiple references let you assign roles (character / background / style).
-- **`--samples N`** (1–10) — generate several variations per call.
-- `--grid 2x2|3x3` — render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
-  common square/portrait/landscape ratios (verify exact allowed values with
-  `rtst model get seedream40 --json`).
+- `--grid 2x2|3x3`: render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
+- **Prompt:** required, up to 6000 characters.
+- **Cost:** at the time of writing a flat price per image at every resolution; preview with `--estimate`.
+- Live parameter list: `rtst model get seedream40 --json`.
 
 ## How to prompt it
 
@@ -56,7 +57,7 @@ unrelated edits — break complex changes into sequential passes.
 
 ```bash
 # 1. Text-to-image poster with rendered headline
-rtst image create seedream40 --prompt "Minimalist coffee-shop poster, steaming ceramic cup on a walnut table, warm morning light, bold headline text \"FRESH ROAST\" at the top in a clean sans-serif, muted earthy palette, 4K, commercial photography" --samples 4 --wait --json
+rtst image create seedream40 --prompt "Minimalist coffee-shop poster, steaming ceramic cup on a walnut table, warm morning light, bold headline text \"FRESH ROAST\" at the top in a clean sans-serif, muted earthy palette, 4K, commercial photography" --aspect-ratio 2:3 --resolution 4K --samples 4 --wait --json
 
 # 2. Multi-reference composite
 rtst image create seedream40 --prompt "Use Image 1 for the character and Image 2 for the neon-alley background; cinematic rim lighting, filmic color grade, keep the character's face and outfit consistent" --image ./hero.png --image ./alley.jpg --wait --json
@@ -68,11 +69,10 @@ rtst image create seedream40 --prompt "Replace the background with a snowy mount
 ## Limitations & tips
 
 - **Cited (BytePlus/community guides):** unified generation+editing, up to ~4K
-  output, accurate short-form English/Chinese text, up to ~10 reference images
-  in the editing variant, Action+Object+Attribute editing formula.
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
-  rtst — confirm with `rtst model get seedream40 --json` before a
-  quality-critical job.
+  output, accurate short-form English/Chinese text, Action+Object+Attribute
+  editing formula. In rtst it accepts up to 14 reference images.
+- Sizing: use `--aspect-ratio` plus `--resolution 1K|2K|4K`. It and
+  `seedream45` are the Seedream models in rtst that reach 4K.
 - Long paragraphs of body text and tiny fonts still degrade; keep rendered text
   to headlines and short labels.
 - Very long, contradictory prompts reduce fidelity — front-load priorities and

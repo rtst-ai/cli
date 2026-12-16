@@ -66,7 +66,7 @@ rtst auth login
 rtst model list --video
 
 # 3. Generate a video, wait for it to finish, and download it.
-rtst video create seedance15pro \
+rtst video create seedance205 \
   --prompt "a neon city street at night, slow dolly forward, cinematic" \
   --aspect-ratio 9:16 --duration 8 --resolution 1080p --wait
 

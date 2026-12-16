@@ -4,15 +4,17 @@ A fast, efficient ~6B open-weight text-to-image model distilled to generate high
 
 ## rtst usage
 ```bash
-rtst image create z-image-turbo --prompt "..." [--samples N] --wait --json
+rtst image create z-image-turbo --prompt "..." [--aspect-ratio 2:3] [--resolution 1K|1.25K|1.5K] [--samples N] --wait --json
 ```
 
 ## Parameters (enforced by the rtst API)
 - **NO image input — text-to-image only.** This model does not accept `--image`. It cannot do image-to-image, editing, inpainting, or variations. (The separate `Z-Image-Edit` variant handles editing, but it is a different model and is not exposed here.)
-- `--prompt "..."` — the text prompt (required).
-- `--samples N` — number of images to generate, 1-10 (optional).
+- `--prompt "..."`: the text prompt (required), **up to 800 characters**.
+- **Aspect ratios (`--aspect-ratio`):** `1:1`, `2:3` (default), `3:2`, `3:4`, `4:3`, `7:9`, `9:7`, `9:16`, `9:21`, `16:9`, `21:9`.
+- **Resolutions (`--resolution`):** `1K`, `1.25K` (default), `1.5K`.
+- `--samples N`: number of images to generate, 1 to 4 (optional).
 - `--grid 2x2|3x3` — render a single grid image instead of one picture (only valid with `--samples 1`; other pairings are ignored by the API).
-- Sizing: `--width <px>` / `--height <px>`, or `--param image_size=1K|2K|4K` for tier-based models (confirm supported values with `rtst model get <name> --json`).
+- **Cost:** very cheap; preview with `--estimate`. Live parameter list: `rtst model get z-image-turbo --json`.
 - `--wait` — block until generation completes.
 - `--json` — emit machine-readable JSON output.
 
@@ -34,7 +36,7 @@ rtst image create z-image-turbo --prompt "A weathered fisherman in his sixties m
 rtst image create z-image-turbo --prompt "Vintage coffee-shop poster, warm cream background, bold serif title reading \"MORNING BREW\" with a smaller line reading \"手冲咖啡\" beneath it, flat illustration style, centered composition, high legibility" --samples 4 --wait --json
 ```
 ```bash
-rtst image create z-image-turbo --prompt "Neon-lit Tokyo alley at night after rain, reflections on wet asphalt, cinematic anamorphic look, teal and magenta color grade, a lone figure with an umbrella, shallow depth of field" --wait --json
+rtst image create z-image-turbo --prompt "Neon-lit Tokyo alley at night after rain, reflections on wet asphalt, cinematic anamorphic look, teal and magenta color grade, a lone figure with an umbrella, shallow depth of field" --aspect-ratio 16:9 --resolution 1.5K --wait --json
 ```
 
 ## Limitations & tips
@@ -42,7 +44,7 @@ rtst image create z-image-turbo --prompt "Neon-lit Tokyo alley at night after ra
 - **Negative prompts do nothing** (guidance_scale = 0.0). Rephrase avoidance as positive presence. (Cited.)
 - **Fixed few-step inference** (~8 NFEs, distilled Turbo variant); the underlying step count is not user-adjustable and this model is not intended for fine-tuning. Speed is a headline feature — sub-second latency on datacenter GPUs and it fits within ~16GB consumer VRAM. (Cited.)
 - **High quality, lower diversity.** The model card explicitly notes very high visual quality but relatively low output diversity — reruns of the same prompt can look similar. Vary wording (or use `--samples`) for more spread. (Cited.)
-- **Sources conflict on ideal prompt length.** The official-adjacent guidance (Hugging Face discussion) says Z-Image-Turbo "works best with long and detailed prompts," with an effective text-attention cap around ~512 tokens; a secondary prompt guide (Fliki) recommends keeping to ~3-5 strong visual concepts / ~75-100 tokens and warns quality drifts as prompts grow. Practical read *(inferred)*: be detailed and specific, but keep the concepts coherent and non-contradictory rather than piling on length for its own sake. Test both ends for your use case.
+- **Sources conflict on ideal prompt length.** The official-adjacent guidance (Hugging Face discussion) says Z-Image-Turbo "works best with long and detailed prompts," with an effective text-attention cap around ~512 tokens; a secondary prompt guide (Fliki) recommends keeping to ~3-5 strong visual concepts / ~75-100 tokens and warns quality drifts as prompts grow. Practical read *(inferred)*: be detailed and specific, but keep the concepts coherent and non-contradictory rather than piling on length for its own sake. In rtst the prompt is capped at 800 characters anyway, so spend them on concrete visual detail.
 - **Best around 1024x1024.** Square/near-square resolutions are the tuned sweet spot; extreme aspect ratios are less reliable *(inferred from the cited 1024x1024 recommendation)*.
 - **Strong at hands and legible text** relative to older open models, per the model card and secondary coverage — but no model is perfect; verify fine text and complex hand poses.
 
