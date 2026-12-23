@@ -39,7 +39,7 @@ rtst video create ltx25pro --first-frame ./mountain-lake.jpg --prompt "Wind ripp
 
 ## Limitations & tips
 - Durations are fixed at 6, 8 or 10 s; use those exact values.
-- No 2K/4K here (use `seedance20` for up to 2160p).
+- No 2K/4K here (use `seedance26` or `seedance20` for up to 2160p).
 - After a 9:16 or 720p job, check the output dimensions in the result; if it does not match what you asked for, report it and fall back to 16:9 at 1080p.
 - Text and logos render unreliably; put them in the first frame instead.
 - Complex multi-person physics and crowded scenes break down; keep one clear main action.

@@ -1,7 +1,7 @@
 # Seedance 2.0 — `seedance20`
 **Provider:** BytePlus ModelArk (ByteDance Seed) · **Underlying model:** Seedance 2.0 (flagship) · **Modality:** Text-to-video & image-to-video (first + last frame, reference images) · **Audio:** Yes (native audio-video joint generation, multilingual lip-sync)
 
-The flagship of the Seedance 2.0 family: best prompt adherence, native multi-shot storytelling, native audio, and the only rtst Seedance model that renders up to 4K (2160p). Use it when quality and fidelity matter more than cost or speed; drop to `seedance20fast`/`seedance20mini` for cheaper 720p work, or move to `seedance205` for clips up to 30 s with editing and extension.
+The flagship of the Seedance 2.0 family: best prompt adherence, native multi-shot storytelling, native audio, and 4K (2160p) output. `seedance26` also renders 4K, for clips up to 30 s instead of 15. Use it when quality and fidelity matter more than cost or speed; drop to `seedance20fast`/`seedance20mini` for cheaper 720p work, or move to `seedance205` for clips up to 30 s with editing and extension.
 
 ## rtst usage
 ```bash
@@ -47,7 +47,7 @@ rtst video create seedance20 --prompt "Animate this portrait: the woman slowly t
 ```
 
 ## Limitations & tips
-- **4K is exclusive to this model** in rtst — `seedance20fast` and `seedance20mini` cap at 720p. 4K/2160p renders are slower and more expensive; prototype at 720p, then re-run the winning prompt at 2160p.
+- **4K in rtst is this model or `seedance26`** (which runs to 30 s); `seedance20fast` and `seedance20mini` cap at 720p. 4K/2160p renders are slower and more expensive; prototype at 720p, then re-run the winning prompt at 2160p.
 - One primary camera move per prompt. Multiple conflicting moves cause jitter; use `--camerafixed`/"locked-off" wording for static framing.
 - Long clips (12–15s) increase the chance of temporal flicker or identity drift — keep multi-shot sequences to 2–4 shots and re-state key subject attributes at each cut.
 - BytePlus does not publicly document an exact multi-shot or audio/dialogue prompt *syntax*; express both through natural-language shot descriptions plus the `--audio` flag rather than special markup.

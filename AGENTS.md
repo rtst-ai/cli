@@ -60,13 +60,13 @@ Resolution precedence for base-url and token: **flag > env
 ```bash
 # discover -> estimate -> submit -> wait -> download
 rtst model list --video --json
-rtst video cost seedance205 --duration 8 --resolution 1080p --aspect-ratio 9:16 --json
+rtst video cost seedance26 --duration 8 --resolution 1080p --aspect-ratio 9:16 --json
 
 # or estimate with the EXACT create flags (nothing is submitted):
-rtst video create seedance205 --prompt "..." --aspect-ratio 9:16 --duration 8 \
+rtst video create seedance26 --prompt "..." --aspect-ratio 9:16 --duration 8 \
   --resolution 1080p --estimate --json
 
-ID=$(rtst video create seedance205 \
+ID=$(rtst video create seedance26 \
   --prompt "a neon city street at night, slow dolly forward, cinematic, rain" \
   --aspect-ratio 9:16 --duration 8 --resolution 1080p --json | jq -r '.id // .data.id')
 
@@ -76,18 +76,23 @@ rtst video download "$ID" -o clip.mp4
 
 One-shot blocking form: add `--wait` to `create`.
 
+Pick `--resolution` from the model's own list (`rtst model list --video`):
+tiers differ per model, e.g. `seedance26` starts at 720p (no 480p) while
+`seedance26flash` starts at 480p. Leave it out to get the model's default.
+
 **Image-to-video:** `--first-frame ./start.png` (also `--last-frame`,
 `--reference-image` repeatable). Local files auto-upload; URLs pass through.
 
 ### Reference images & prompt placeholders (Seedance 2.x / HappyWan / Wan 3.0 / MiniMax H3 / Gemini Omni Flash)
 
-Structured-reference models (`seedance205`, `seedance25flash`, `seedance20`,
-`seedance20fast`, `seedance20mini`, `happywan`, `happywanprime`, `wan30`,
-`minimaxh3`, `geminiomniflash`) treat reference images, videos and audio as
-**named actors you direct from the prompt**, not as passive style hints. Check support
-and limits at runtime: `rtst model get <name> --json` →
-`image_capabilities.reference_images` (`supported`, `max`) and
-`reference_input_type: "id"` marks a placeholder model.
+Structured-reference models (`seedance26`, `seedance26flash`, `seedance205`,
+`seedance25flash`, `seedance20`, `seedance20fast`, `seedance20mini`,
+`happywan`, `happywanprime`, `wan30`, `minimaxh3`, `geminiomniflash`) treat
+reference images, videos and audio as **named actors you direct from the
+prompt**, not as passive style hints. Check support and limits at runtime:
+`rtst model get <name> --json` → `image_capabilities.reference_images`
+(`supported`, `max`) and `reference_input_type: "id"` marks a placeholder
+model.
 
 **How to use:** pass images with the normal flags, then refer to each one
 inside the prompt with a placeholder — `{{img1}}` is the first
@@ -115,8 +120,8 @@ camera tracking her from behind, rain, cinematic atmosphere, slow dolly" \
   first use (~10 s), and the CLI waits for it before submitting.
 - **Frames OR references:** Seedance 2.x, HappyWan and Wan 3.0 refuse
   `--first-frame`/`--last-frame` combined with any reference image, video or
-  audio in one job (the CLI stops you first on Seedance 2.x and HappyWan; Wan
-  3.0 is refused by the API).
+  audio in one job (the CLI stops you first on Seedance 2.x; the API refuses
+  HappyWan and Wan 3.0 before charging).
 - On all **other** video models image inputs are plain URLs and placeholders
   are refused (the model would render them as text); `--reference-image` is
   unsupported there except on `omnihuman20` (below).
@@ -157,11 +162,11 @@ raw `{{a-123}}` / `{{v-123}}` tags pass through untouched.
 
 ### Edit or extend a video (`--task-type`)
 
-`seedance205`, `seedance25flash`, `happywan` and `happywanprime` can change an
-existing video or make it longer (`rtst model get <name> --json` →
-`image_capabilities.supported_features` lists `video_editing` /
-`video_extend`). Pass the footage with `--reference-video`, cite it as
-`{{vid1}}`, and declare the job with `--task-type` (sent as
+`seedance26`, `seedance26flash`, `seedance205`, `seedance25flash`, `happywan`
+and `happywanprime` can change an existing video or make it longer
+(`rtst model get <name> --json` → `image_capabilities.supported_features` lists
+`video_editing` / `video_extend`). Pass the footage with `--reference-video`,
+cite it as `{{vid1}}`, and declare the job with `--task-type` (sent as
 `video_task_type`):
 
 - `--task-type edit`: change the input video. The output is as long as the
@@ -169,14 +174,17 @@ existing video or make it longer (`rtst model get <name> --json` →
   out. Billed on the input video's length.
 - `--task-type extend`: continue it; `--duration` is the length to add.
 - `--task-type generate` (or omitted with no video): a new video. When you
-  omit `--task-type` on a job with a reference video, the server guesses from
-  the prompt wording; declaring it is deterministic.
+  omit `--task-type` on a job with a reference video, the server classifies
+  the prompt. Declaring it fixes how rtst shapes and prices the job; on
+  Seedance the model still reads the intent from the prompt, so lead an edit
+  with an edit verb (add, replace, remove, change) and an extension with
+  "extend" or "continue".
 
 ```bash
 rtst video create happywan --reference-video ./street.mp4 --task-type edit \
-  --prompt "In {{vid1}}, make it snow heavily. Keep everything else the same." \
+  --prompt "Change {{vid1}} so it is snowing heavily. Keep everything else the same." \
   --resolution 720p --wait --json
-rtst video create seedance205 --reference-video ./hike.mp4 --task-type extend --duration 8 \
+rtst video create seedance26flash --reference-video ./hike.mp4 --task-type extend --duration 8 \
   --prompt "Continue {{vid1}}: she reaches the ridge and turns to look at the valley, slow orbit." \
   --resolution 720p --wait --json
 # input video seconds are billed too; price an edit with:

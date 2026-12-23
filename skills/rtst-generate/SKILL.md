@@ -73,7 +73,7 @@ choose a command, run it, wait for the result, and report the output URL/file.
 | Consistent character / product across shots | `rtst video create seedance20 --reference-image <img> --prompt "the woman from {{img1}} ..." --wait --json` |
 | Video set to a song / voice (reference audio) | `rtst video create seedance20 --reference-image <img> --reference-audio <mp3> --prompt "{{img1}} sings along to {{aud1}} ..." --wait --json` |
 | Edit an existing video (remove / replace / restyle) | `rtst video create happywan --reference-video <clip> --task-type edit --prompt "In {{vid1}}, <one change>. Keep everything else the same." --resolution 720p --wait --json` |
-| Make an existing video longer | `rtst video create seedance205 --reference-video <clip> --task-type extend --duration 8 --prompt "Continue {{vid1}}: ..." --wait --json` |
+| Make an existing video longer | `rtst video create seedance26flash --reference-video <clip> --task-type extend --duration 8 --prompt "Continue {{vid1}}: ..." --wait --json` |
 | Image at a size / tier / format | `rtst image create <model> --prompt "..." --aspect-ratio 16:9 --resolution 2K [--quality high] [--output-format png] --wait --json` |
 | Transparent cutout image | `rtst image create seedream55 --prompt "..." --param background=transparent --wait --json` |
 | Split an image into editable layers | `rtst image create seedream55 --image <img> --prompt "..." --param layer_decomposition=true --samples <layers> --wait --json` |
@@ -92,10 +92,10 @@ Local file paths for `--image` / `--first-frame` / `--last-frame` /
 `{{img1}}`, `{{vid1}}`, `{{aud1}}`, ... (flag order) where each input belongs in
 the prompt, and say what it contributes; a reference the prompt never mentions
 anchors nothing. Seedance 2.x, HappyWan and Wan 3.0 take frames OR references
-in one job, not both. To change or lengthen footage on Seedance 2.5 / HappyWan,
-add `--task-type edit` (output as long as the input; `--duration` optional) or
-`--task-type extend` (`--duration` = seconds to add). On other models, describe inputs in plain words (placeholders are
-refused). Run `rtst guide` for the full rules.
+in one job, not both. To change or lengthen footage on Seedance 2.5 / 2.6 or
+HappyWan, add `--task-type edit` (output as long as the input; `--duration`
+optional) or `--task-type extend` (`--duration` = seconds to add). On other
+models, describe inputs in plain words (placeholders are refused). Run `rtst guide` for the full rules.
 
 **Image size and quality:** use the values the model lists (`rtst model get
 <name> --json` → `params`) with `--aspect-ratio`, `--resolution` (spelled as
@@ -124,12 +124,17 @@ rtst model get <name> --json         # full params for one model
 Sensible defaults (verify with `model list` if a call fails):
 - **Image:** `nanobanana3` or `seedream55` for quality; `gpt26sunburst` for
   text-heavy layouts, posters and SVG/GIF output; `seedream50-flash` for cheap volume.
-- **Video:** a Seedance class model (`seedance205`); use image-to-video when the user gives a photo.
-- **Video from reference images / clips / audio:** `seedance205` (or `seedance25flash`
-  cheaper at 480p/720p, `happywan`/`happywanprime` for clips up to 45 s,
-  `seedance20` for 4K).
-- **Editing or extending existing footage:** `happywan` or `seedance205` with
-  `--task-type edit|extend`; `geminiomniflash` for quick single edits at 720p.
+- **Video:** `seedance26` for quality (720p to 4K, up to 30 s; no 480p),
+  `seedance26flash` for fast, cheap drafts and volume (480p to 1080p); use
+  image-to-video when the user gives a photo.
+- **Video from reference images / clips / audio:** `seedance26` or
+  `seedance26flash` (up to 10 images, 5 clips, 5 audio); `seedance205` when a
+  scene needs more references (30 images); `happywan`/`happywanprime` for clips
+  up to 45 s.
+- **4K:** `seedance26` (up to 30 s) or `seedance20` (up to 15 s).
+- **Editing or extending existing footage:** `seedance26`/`seedance26flash`,
+  `happywan` or `seedance205` with `--task-type edit|extend`; `geminiomniflash`
+  for quick single edits at 720p.
 - **Talking avatar:** `omnihuman20` only if `rtst model list` shows it.
 
 **Model-specific prompting.** Once you've chosen (or the user named) a model, read
@@ -149,7 +154,7 @@ non-trivial prompt — it materially improves results.
 3. Submit with `--wait --json` so the command blocks until the job is terminal
    and prints the final result. Example:
    ```bash
-   rtst video create seedance205 \
+   rtst video create seedance26 \
      --prompt "a neon city street at night, slow dolly forward, cinematic, rain" \
      --aspect-ratio 9:16 --duration 8 --resolution 1080p --wait --json
    ```

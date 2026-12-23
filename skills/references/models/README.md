@@ -13,7 +13,7 @@ names (or would benefit from) a specific model.
 `i2v` = accepts an image input (image-to-video, e.g. `--first-frame`; "first+last"
 means `--last-frame` works too). `audio` = native audio generation.
 
-Structured-reference models (`seedance205`, `seedance25flash`, `seedance20`/`fast`/`mini`,
+Structured-reference models (`seedance26`, `seedance26flash`, `seedance205`, `seedance25flash`, `seedance20`/`fast`/`mini`,
 `happywan`, `happywanprime`, `wan30`, `minimaxh3`, `geminiomniflash`) take inputs as uploaded
 ids and want each reference mentioned in the prompt via placeholders
 (`{{img1}}`, `{{vid1}}`, `{{aud1}}`, ..., `{{first}}`/`{{last}}`); the CLI
@@ -25,6 +25,8 @@ with `--reference-video` + `--task-type edit|extend`. See each model's doc and
 
 | `rtst` model | Underlying model | i2v | audio | ref | edit/extend | doc |
 |--------------|------------------|-----|-------|-----|-------------|-----|
+| `seedance26` | ByteDance Seedance 2.6 (720p to 4K, 30 s) | ✓ (first+last) | ✓ | v, a | ✓ | [video/seedance26.md](./video/seedance26.md) |
+| `seedance26flash` | ByteDance Seedance 2.6 Flash (fast, low cost) | ✓ (first+last) | ✓ | v, a | ✓ | [video/seedance26.md](./video/seedance26.md) |
 | `happywan` | Alibaba HappyWan | ✓ (first+last) | ✓ | v, a | ✓ | [video/happywan.md](./video/happywan.md) |
 | `happywanprime` | Alibaba HappyWan Prime (faster) | ✓ (first+last) | ✓ | v, a | ✓ | [video/happywan.md](./video/happywan.md) |
 | `seedance205` | ByteDance Seedance 2.5 | ✓ (first+last) | ✓ | v, a | ✓ | [video/seedance205.md](./video/seedance205.md) |

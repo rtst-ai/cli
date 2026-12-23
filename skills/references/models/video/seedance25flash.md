@@ -1,7 +1,7 @@
 # Seedance 2.5 Flash (`seedance25flash`)
 **Provider:** BytePlus ModelArk (ByteDance Seed) · **Underlying model:** Seedance 2.5 Flash (`dreamina-seedance-2-5-flash`) · **Modality:** Text-to-video, image-to-video (first + last frame), multimodal reference (images, videos, audio), **video editing and video extension** · **Audio:** Yes (native audio-video joint generation)
 
-The faster, cheaper member of the Seedance 2.5 series. It takes the same requests as `seedance205` (Seedance 2.5), including editing and extension, but tops out at 720p and has smaller reference budgets. Reach for it for drafts, social clips and edits where 720p is enough; switch to `seedance205` for 1080p or heavily referenced scenes (more than 10 images or 5 videos/audio clips).
+The faster, cheaper member of the Seedance 2.5 series. It takes the same requests as `seedance205` (Seedance 2.5), including editing and extension, but tops out at 720p and has smaller reference budgets. Reach for it for drafts, social clips and edits where 720p is enough; switch to `seedance205` for 1080p or heavily referenced scenes (more than 10 images or 5 videos/audio clips). Its successor `seedance26flash` ([seedance26.md](./seedance26.md)) takes the same requests, adds 1080p, and costs less (a 10 s 16:9 clip at 720p is about 153 credits at list price, 123 while discounted, vs 227 here).
 
 ## rtst usage
 ```bash
@@ -10,7 +10,7 @@ rtst video create seedance25flash --prompt "..." --aspect-ratio 9:16 --duration 
 
 # Edit an existing video: output matches the source's length and shape
 rtst video create seedance25flash --reference-video ./clip.mp4 --task-type edit \
-  --prompt "In {{vid1}}, make it snow. Keep everything else the same." \
+  --prompt "Change {{vid1}} so it is snowing. Keep everything else the same." \
   --resolution 720p --wait --json
 
 # Extend an existing video: --duration is the length to add
@@ -28,7 +28,7 @@ rtst video create seedance25flash --reference-video ./clip.mp4 --task-type exten
 - **Video & audio references:** `--reference-video <file>` and `--reference-audio <file>` (each repeatable, up to 5; local files, URLs, or existing ids). Each clip 2 to 30 s, 30 s combined per type; videos under 100 MB, audio under 15 MB. Confirm the live limits with `rtst model get seedance25flash --json` → `image_capabilities.reference_videos` / `reference_audios`.
 - **Prompt placeholders (required for references):** `{{img1}}`, ... (`--reference-image` order), `{{vid1}}`, ... (`--reference-video`), `{{aud1}}`, ... (`--reference-audio`); `{{first}}`/`{{last}}` name the frame flags. The CLI rewrites them. A reference the prompt never mentions anchors nothing.
 - **Frames OR references, not both:** `--first-frame`/`--last-frame` cannot be combined with any reference image, video or audio in one job (the CLI stops you first).
-- **Task type (`--task-type generate|edit|extend`):** sent as `video_task_type`; works exactly as on `seedance205`. Editing and extension need a reference input, normally `--reference-video`. If you leave it out, rtst detects the intent from your prompt wording; declaring it is the deterministic option.
+- **Task type (`--task-type generate|edit|extend`):** sent as `video_task_type`; works exactly as on `seedance205`. Editing and extension need a reference input, normally `--reference-video`. Declaring it fixes how rtst shapes and prices the job (if you leave it out, rtst classifies your prompt). The model itself reads the intent from the prompt, so lead an edit with an edit verb (add, replace, remove, change) and an extension with "extend" or "continue".
   - **Edit:** output length and shape match the source video; `--duration` and `--aspect-ratio` can be omitted.
   - **Extend:** `--duration` is required and sets how much to add; the shape follows the source.
 - **Moderation:** reference media are content-moderated (public figures rejected); photos of people get an extra moderation pass on first use (~10 s), and the CLI waits for it.
